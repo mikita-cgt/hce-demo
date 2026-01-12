@@ -1,24 +1,16 @@
-import React, {useRef, useEffect} from 'react';
-import {
-  StyleSheet,
-  View,
-  Dimensions,
-  Animated,
-  PanResponder,
-} from 'react-native';
-import {ChevronRight} from 'lucide-react-native';
-
-const {width} = Dimensions.get('window');
-const BUTTON_WIDTH = width - 40;
-const SLIDE_SIZE = 60;
-const FINAL_VALUE = BUTTON_WIDTH - SLIDE_SIZE - 10;
+import React, { useRef, useEffect } from 'react';
+import { StyleSheet, View, Animated, PanResponder } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { SLIDE_CONSTANTS } from './SlideToPay.constants';
+import { COLORS } from '../constants/colors';
+import { STRINGS } from '../constants/strings';
 
 interface SlideToPayProps {
   onUnlock: () => void;
   isUnlocked: boolean;
 }
 
-const SlideToPay: React.FC<SlideToPayProps> = ({onUnlock, isUnlocked}) => {
+const SlideToPay: React.FC<SlideToPayProps> = ({ onUnlock, isUnlocked }) => {
   const translateX = useRef(new Animated.Value(0)).current;
 
   const panResponder = useRef(
@@ -26,14 +18,17 @@ const SlideToPay: React.FC<SlideToPayProps> = ({onUnlock, isUnlocked}) => {
       onStartShouldSetPanResponder: () => !isUnlocked,
       onMoveShouldSetPanResponder: () => !isUnlocked,
       onPanResponderMove: (_, gestureState) => {
-        if (gestureState.dx > 0 && gestureState.dx < FINAL_VALUE) {
+        if (
+          gestureState.dx > 0 &&
+          gestureState.dx < SLIDE_CONSTANTS.FINAL_VALUE
+        ) {
           translateX.setValue(gestureState.dx);
         }
       },
       onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dx > FINAL_VALUE * 0.8) {
+        if (gestureState.dx > SLIDE_CONSTANTS.FINAL_VALUE * 0.8) {
           Animated.spring(translateX, {
-            toValue: FINAL_VALUE,
+            toValue: SLIDE_CONSTANTS.FINAL_VALUE,
             useNativeDriver: true,
             bounciness: 0,
           }).start(() => {
@@ -46,7 +41,7 @@ const SlideToPay: React.FC<SlideToPayProps> = ({onUnlock, isUnlocked}) => {
           }).start();
         }
       },
-    })
+    }),
   ).current;
 
   useEffect(() => {
@@ -59,7 +54,7 @@ const SlideToPay: React.FC<SlideToPayProps> = ({onUnlock, isUnlocked}) => {
   }, [isUnlocked, translateX]);
 
   const opacity = translateX.interpolate({
-    inputRange: [0, FINAL_VALUE / 2],
+    inputRange: [0, SLIDE_CONSTANTS.FINAL_VALUE / 2],
     outputRange: [1, 0],
     extrapolate: 'clamp',
   });
@@ -67,18 +62,19 @@ const SlideToPay: React.FC<SlideToPayProps> = ({onUnlock, isUnlocked}) => {
   return (
     <View style={styles.container}>
       <View style={styles.track}>
-        <Animated.Text style={[styles.text, {opacity}]}>
-          SLIDE TO PAY
+        <Animated.Text style={[styles.text, { opacity }]}>
+          {STRINGS.slideToPay}
         </Animated.Text>
         <Animated.View
           {...panResponder.panHandlers}
           style={[
             styles.slide,
             {
-              transform: [{translateX}],
+              transform: [{ translateX }],
             },
-          ]}>
-          <ChevronRight size={32} color="#FFFFFF" strokeWidth={3} />
+          ]}
+        >
+          <ChevronRight size={32} color={COLORS.textPrimary} strokeWidth={3} />
         </Animated.View>
       </View>
     </View>
@@ -93,33 +89,33 @@ const styles = StyleSheet.create({
   },
   track: {
     height: 70,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: COLORS.secondaryBackground,
     borderRadius: 35,
     justifyContent: 'center',
     padding: 5,
     position: 'relative',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#333333',
+    borderColor: COLORS.border,
   },
   text: {
     position: 'absolute',
     alignSelf: 'center',
-    color: '#888888',
+    color: COLORS.textSecondary,
     fontSize: 16,
     fontWeight: '800',
     letterSpacing: 2,
   },
   slide: {
-    width: SLIDE_SIZE,
-    height: SLIDE_SIZE,
-    backgroundColor: '#007AFF',
-    borderRadius: SLIDE_SIZE / 2,
+    width: SLIDE_CONSTANTS.SLIDE_SIZE,
+    height: SLIDE_CONSTANTS.SLIDE_SIZE,
+    backgroundColor: COLORS.primary,
+    borderRadius: SLIDE_CONSTANTS.SLIDE_SIZE / 2,
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 8,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 4},
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 5,
   },
