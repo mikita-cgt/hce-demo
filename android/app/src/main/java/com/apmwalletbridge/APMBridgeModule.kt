@@ -36,6 +36,7 @@ class APMBridgeModule(
         sendEvent(Event.OnTap)
         Log.d("APMBridgeModule", "Service unlocked for $durationMs ms")
         handler.removeCallbacks(runnable)
+        isUnlocked.store(true)
         handler.postDelayed(runnable, durationMs.toLong())
         promise.resolve(true)
     }
